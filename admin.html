@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Painel Admin | Charada SaaS</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #f8f8f8;
+      padding: 20px;
+    }
+    h1, h2 {
+      color: #00ffcc;
+    }
+    .login-box, .admin-panel {
+      background: #222;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 600px;
+      margin: auto;
+      margin-bottom: 20px;
+    }
+    input, button, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: none;
+    }
+    button {
+      background: #00cc99;
+      color: #fff;
+      cursor: pointer;
+    }
+    .item {
+      background: #333;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 6px;
+    }
+    .item small {
+      color: #ccc;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-box" id="loginBox">
+    <h1>Admin Login</h1>
+    <input type="password" id="adminSenha" placeholder="Senha de admin">
+    <button onclick="verificarSenha()">Entrar</button>
+    <p id="erro" style="color: red;"></p>
+  </div>
+
+  <div class="admin-panel" id="painel" style="display: none;">
+    <h2>Painel Administrativo</h2>
+
+    <h3>🔔 Enviar aviso para usuários:</h3>
+    <textarea id="avisoTexto" placeholder="Digite o aviso..."></textarea>
+    <button onclick="enviarAviso()">Enviar Aviso</button>
+
+    <h3>👥 Contas Registradas:</h3>
+    <div id="usuarios"></div>
+
+    <h3>🚫 IPs Bloqueados:</h3>
+    <div id="ipsBloqueados"></div>
+  </div>
+
+  <script>
+    const backend = "https://charada-backend.onrender.com";
+
+    function verificarSenha() {
+      const senha = document.getElementById("adminSenha").value;
+      if (senha === "admincharada") {
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("painel").style.display = "block";
+        carregarUsuarios();
+        carregarIPs();
+      } else {
+        document.getElementById("erro").textContent = "Senha incorreta.";
+      }
+    }
+
+    async function carregarUsuarios() {
+      const container = document.getElementById("usuarios");
+      container.innerHTML = "Carregando...";
+      try {
+        const res = await fetch(`${backend}/users`);
+        const data = await res.json();
+        container.innerHTML = "";
+        data.forEach(user => {
+          const div = document.createElement("div");
+          div.className = "item";
+          div.innerHTML = `
+            <b>${user.username}</b><br>
+            <small>${user.email} | IP: ${user.ip}</small><br>
+            <button onclick="deletarUsuario('${user.username}')">Excluir</button>
+            <button onclick="bloquearIP('${user.ip}')">Bloquear IP</button>
+          `;
+          container.appendChild(div);
+        });
+      } catch {
+        container.innerHTML = "Erro ao carregar usuários.";
+      }
+    }
+
+    async function carregarIPs() {
+      const container = document.getElementById("ipsBloqueados");
+      container.innerHTML = "Carregando...";
+      try {
+        const res = await fetch(`${backend}/blocked`);
+        const data = await res.json();
+        container.innerHTML = "";
+        data.forEach(ip => {
+          const div = document.createElement("div");
+          div.className = "item";
+          div.textContent = ip;
+        });
+      } catch {
+        container.innerHTML = "Erro ao carregar IPs.";
+      }
+    }
+
+    async function enviarAviso() {
+      const texto = document.getElementById("avisoTexto").value;
+      if (!texto) return alert("Digite o aviso.");
+      await fetch(`${backend}/notice`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: texto })
+      });
+      alert("Aviso enviado!");
+    }
+
+    async function deletarUsuario(username) {
+      if (confirm(`Deseja deletar o usuário ${username}?`)) {
+        await fetch(`${backend}/delete`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username })
+        });
+        carregarUsuarios();
+      }
+    }
+
+    async function bloquearIP(ip) {
+      if (confirm(`Deseja bloquear o IP ${ip}?`)) {
+        await fetch(`${backend}/block`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ip })
+        });
+        carregarIPs();
+      }
+    }
+  </script>
+</body>
+</html>

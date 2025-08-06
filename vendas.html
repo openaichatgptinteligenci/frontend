@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Charada SaaS - Página Principal</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      color: #333;
+    }
+    header {
+      background: #000;
+      color: #fff;
+      padding: 20px;
+      text-align: center;
+    }
+    .aviso {
+      background: #ffe58a;
+      padding: 15px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .section {
+      padding: 30px;
+      max-width: 800px;
+      margin: auto;
+    }
+    .highlight {
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.1);
+    }
+    .feedback {
+      font-style: italic;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.6; }
+      100% { opacity: 1; }
+    }
+    .button {
+      display: block;
+      margin: 20px auto;
+      padding: 15px 25px;
+      background: #28a745;
+      color: white;
+      border: none;
+      font-size: 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      max-width: 300px;
+    }
+    footer {
+      text-align: center;
+      font-size: 14px;
+      padding: 15px;
+      background: #e9e9e9;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Charada SaaS</h1>
+    <p>Soluções em criação e hospedagem de sites</p>
+  </header>
+
+  <div class="aviso" id="aviso">Carregando aviso...</div>
+
+  <div class="section">
+    <div class="highlight">
+      <h2>✔️ Mais de 6 anos no mercado</h2>
+      <p>Comprovada experiência na criação e hospedagem de sites profissionais para empresas e empreendedores.</p>
+    </div>
+
+    <div class="highlight">
+      <h2>🔒 Confiabilidade e Segurança</h2>
+      <p>Dados dos usuários são criptografados e enviados com segurança ao nosso servidor.</p>
+    </div>
+
+    <div class="highlight">
+      <h2>💬 Feedbacks Reais</h2>
+      <p class="feedback">"Consegui meu site pronto em menos de 2 dias!" – João, SP</p>
+      <p class="feedback">"Atendimento excelente e preço justo. Recomendo!" – Maria, RJ</p>
+    </div>
+
+    <a class="button" href="https://wa.me/5544998329604" target="_blank">💰 Pagar R$50 via WhatsApp</a>
+  </div>
+
+  <footer>
+    <p><strong>Política de Privacidade:</strong> Todos os dados fornecidos são criptografados e enviados com segurança ao nosso servidor. Nenhuma informação é compartilhada com terceiros.</p>
+  </footer>
+
+  <script>
+    async function carregarAviso() {
+      const avisoDiv = document.getElementById("aviso");
+
+      try {
+        const res = await fetch("https://charada-backend.onrender.com/notice");
+        const data = await res.json();
+        avisoDiv.textContent = data.message || "Bem-vindo à Charada SaaS!";
+      } catch {
+        avisoDiv.textContent = "Não foi possível carregar o aviso.";
+      }
+    }
+
+    function verificarLogin() {
+      const usuario = JSON.parse(localStorage.getItem('usuario_logado'));
+      if (!usuario) {
+        alert("Você precisa estar logado para acessar esta página.");
+        window.location.href = "index.html";
+      }
+    }
+
+    verificarLogin();
+    carregarAviso();
+  </script>
+
+</body>
+</html>

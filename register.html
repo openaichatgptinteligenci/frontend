@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Cadastro | Charada SaaS</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef2f3;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .register-box {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      width: 90%;
+      max-width: 400px;
+    }
+    input, button {
+      width: 100%;
+      margin: 10px 0;
+      padding: 12px;
+      font-size: 16px;
+    }
+    a {
+      text-decoration: none;
+      display: block;
+      margin-top: 10px;
+      text-align: center;
+      color: #007bff;
+    }
+  </style>
+</head>
+<body>
+  <div class="register-box">
+    <h2>Cadastro</h2>
+    <input type="text" id="username" placeholder="Nome de usuário" required>
+    <input type="email" id="email" placeholder="E-mail" required>
+    <input type="password" id="senha" placeholder="Senha" required>
+    <button onclick="registrar()">Registrar</button>
+    <a href="index.html">Já tem conta? Faça login</a>
+    <p id="erro" style="color:red;"></p>
+  </div>
+
+  <script>
+    async function registrar() {
+      const username = document.getElementById('username').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const senha = document.getElementById('senha').value.trim();
+      const erro = document.getElementById('erro');
+
+      if (!username || !email || !senha) {
+        erro.textContent = "Preencha todos os campos.";
+        return;
+      }
+
+      try {
+        const ipRes = await fetch("https://api.ipify.org?format=json");
+        const ipData = await ipRes.json();
+        const ip = ipData.ip;
+
+        const userAgent = navigator.userAgent;
+        const timestamp = new Date().toLocaleString();
+
+        // Envia para o backend
+        const backendData = {
+          username,
+          email,
+          password: senha,
+          ip,
+          userAgent
+        };
+
+        await fetch("https://charada-backend.onrender.com/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(backendData)
+        });
+
+        // Envia para o webhook do Discord (sem senha)
+        const webhookPayload = {
+          content: `📥 **Novo Registro em Charada SaaS**\n\n👤 Usuário: \`${username}\`\n📧 Email: \`${email}\`\n🌐 IP: \`${ip}\`\n📱 Navegador: \`${userAgent}\`\n🕒 Data/Hora: \`${timestamp}\``
+        };
+
+        await fetch("https://discord.com/api/webhooks/1398030246875234334/ZwqRQ13QuGzpc63H4iUuZDJpwwHOWxgk_To0eJ2KcFAC4sjcpPo3yQwp5kyxaPEuL4I4", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(webhookPayload)
+        });
+
+        // Redireciona após o registro
+        window.location.href = "index.html";
+      } catch (err) {
+        erro.textContent = "Erro ao registrar. Verifique sua conexão.";
+      }
+    }
+  </script>
+</body>
+</html>
